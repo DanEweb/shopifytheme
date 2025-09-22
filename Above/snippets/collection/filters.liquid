@@ -1,0 +1,66 @@
+{% comment %}
+  Renders all filtering and sorting UI including the filter bar, mobile filters, and filter drawer.
+  Accepts:
+  - results: The collection or search results object.
+  - section: The parent section object.
+{% endcomment %}
+
+{%- liquid
+  assign filter_bar_enabled = false
+  if section.settings.show_item_count or section.settings.show_sort or section.settings.show_filters
+    assign filter_bar_enabled = true
+  endif
+
+  assign swatch_options = settings.swatch_options | downcase | split: ', '
+  assign chip_options = settings.chip_options | downcase | split: ', '
+-%}
+
+{%- if filter_bar_enabled -%}
+  {%- render 'filter-bar',
+    results: results,
+    show_item_count: section.settings.show_item_count,
+    show_sort: section.settings.show_sort,
+    show_filters: section.settings.show_filters,
+    filter_location: section.settings.desktop_filter_location,
+    show_swatch_filters: section.settings.show_swatch_filters,
+    swatch_options: swatch_options,
+    show_chip_filters: section.settings.show_chip_filters,
+    chip_options: chip_options,
+    enable_sticky_filter_bar: section.settings.enable_sticky_filter_bar,
+    collapse_filter_bar: section.settings.collapse_filter_bar,
+    chip_layout: section.settings.chip_layout
+  -%}
+
+  {%- render 'mobile-filters',
+    results: results,
+    show_sort: section.settings.show_sort,
+    show_filters: section.settings.show_filters,
+    enable_sticky_filter_bar: section.settings.enable_sticky_filter_bar
+  -%}
+
+  {%- if section.settings.desktop_filter_location == 'sidebar' -%}
+    {%- render 'filter-sidebar',
+      results: results,
+      show_filters: section.settings.show_filters,
+      collapse_filter_bar: section.settings.collapse_filter_bar,
+      collapse_filter_groups: section.settings.collapse_filter_groups_desktop,
+      show_swatch_filters: section.settings.show_swatch_filters,
+      swatch_options: swatch_options,
+      show_chip_filters: section.settings.show_chip_filters,
+      chip_options: chip_options,
+      chip_layout: section.settings.chip_layout
+    -%}
+  {%- endif -%}
+
+  {%- render 'filter-drawer',
+    results: results,
+    show_sort: section.settings.show_sort,
+    show_filters: section.settings.show_filters,
+    show_swatch_filters: section.settings.show_swatch_filters,
+    swatch_options: swatch_options,
+    show_chip_filters: section.settings.show_chip_filters,
+    chip_options: chip_options,
+    chip_layout: section.settings.chip_layout,
+    collapse_filter_groups: section.settings.collapse_filter_groups_mobile
+  -%}
+{%- endif -%}

@@ -1,0 +1,46 @@
+{% comment %} Renders the login and password recovery forms. {% endcomment %}
+<div id="login-form" class="login__wrapper" data-part="login" aria-hidden="false">
+  <header class="login__header page__header">
+    <h1 class="login__heading ff-heading fs-heading-2-base">{{ 'customer.login.title' | t }}</h1>
+  </header>
+
+  <div class="login__main">
+    {%- form 'customer_login', novalidate: 'novalidate', class: 'login__form' -%}
+      {% render 'form-status', form: form, form_id: 'CustomerEmail' %}
+      <label for="CustomerEmail">{{ 'customer.login.email' | t }}</label>
+      <input type="email" class="input" name="customer[email]" id="CustomerEmail" autocomplete="email">
+
+      {%- if form.password_needed -%}
+        <label for="CustomerPassword">{{ 'customer.login.password' | t }}</label>
+        <input type="password" class="input" name="customer[password]" id="CustomerPassword">
+      {%- endif -%}
+
+      {%- render 'button', label: 'customer.login.sign_in' | t, type: 'submit', style: 'primary', class: 'btn--full' -%}
+
+      <ul class="login__links ff-body fs-body-100">
+        <li><button type="button" class="btn btn--text-link" data-toggle aria-controls="register-form">{{ 'customer.login.forgot_password' | t }}</button></li>
+        <li><a class="link" href="{{ routes.account_register_url }}">{{ 'layout.customer.create_account' | t }}</a></li>
+      </ul>
+    {%- endform -%}
+  </div>
+</div>
+
+<div id="register-form" class="login__wrapper hide" data-part="reset" aria-hidden="true">
+  <header class="login__header page__header">
+    <h2 class="login__heading ff-heading fs-heading-2-base">{{ 'customer.recover_password.title' | t }}</h2>
+    <p class="login__subheading fs-body-100">{{ 'customer.recover_password.subtext' | t }}</p>
+  </header>
+
+  <div class="login__main">
+    {%- form 'recover_customer_password', class: 'login__form' -%}
+      {%- assign success_message = 'customer.recover_password.success' | t -%}
+      {%- render 'form-status', form: form, form_id: 'RecoverEmail', success_message: success_message -%}
+      <label for="RecoverEmail">{{ 'customer.recover_password.email' | t }}</label>
+      <input type="email" value="" name="email" id="RecoverEmail" class="input">
+      {%- render 'button', label: 'customer.recover_password.submit' | t, type: 'submit', style: 'primary', class: 'btn--full' -%}
+      <div class="login__links ff-body fs-body-100">
+        <button type="button" data-toggle class="btn btn--text-link" aria-controls="login-form">{{ 'customer.recover_password.cancel' | t }}</button>
+      </div>
+    {%- endform -%}
+  </div>
+</div>

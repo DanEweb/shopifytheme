@@ -1,0 +1,44 @@
+{% comment %}
+  Renders the price for a product item in listings.
+  Accepts:
+  - prod: The product object.
+  - price_class: (Optional) A custom class for the price wrapper.
+{% endcomment %}
+
+{%- liquid
+  assign current_variant = prod.selected_or_first_available_variant
+  assign price_content_type = 'price'
+
+  if prod.available
+    if prod.price == 0 and prod.price_varies == false
+      if settings.zero_dollar_listing_price_display == 'replace'
+        assign price_content_type = 'custom'
+        assign custom_price_content = 'products.inventory.zero_price_custom_label' | t
+      elsif settings.zero_dollar_listing_price_display == 'hide'
+        assign price_content_type = 'hide'
+      endif
+    endif
+  else
+    if settings.sold_out_listing_price_display == 'hide'
+      assign price_content_type = 'hide'
+    elsif settings.sold_out_listing_price_display == 'replace'
+      assign price_content_type = 'custom'
+      assign custom_price_content = 'products.inventory.sold_out_price_custom_label' | t
+    endif
+  endif
+-%}
+
+{%- if price_content_type == 'price' -%}
+  <p class="{{ price_class | default: 'product-item__price' }}">
+    {%- if prod.compare_at_price > prod.price -%}
+      <span class="visually-hidden">{{ 'products.product.regular_price' | t }}</span>
+      <s class="t-subdued">{{ prod.compare_at_price | money }}</s>
+      <span class="sale">{{ prod.price | money }}</span>
+    {%- else -%}
+      <span>{{ prod.price | money }}</span>
+    {%- endif -%}
+    {%- render 'unit-price', item: current_variant -%}
+  </p>
+{%- elsif price_content_type == 'custom' -%}
+  <p class="{{ price_class | default: 'product-item__price' }}">{{ custom_price_content }}</p>
+{%- endif -%}

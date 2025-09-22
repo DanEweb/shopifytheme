@@ -1,0 +1,85 @@
+{%- liquid
+  assign max_products_for_block = max_products_general
+-%}
+{%- capture navigation_list_items_blocks -%}
+  {%- for block in section.blocks -%}
+    <li>
+      <button type="button" class="featured-collection-slider__navigation-list-item{% if forloop.first %} selected{% endif %}" data-navigation-item="{{ forloop.index0 }}">
+        <span class="ff-heading fs-body-150">{{ block.settings.collection_name | escape }}</span>
+        <span class="indicator"></span>
+      </button>
+    </li>
+  {%- endfor -%}
+{%- endcapture -%}
+{%- capture navigation_buttons_blocks -%}
+  {%- for block in section.blocks -%}
+    {%- liquid
+      assign carousel_navigation_class = 'featured-collection-slider__navigation-buttons animation--controls'
+      if forloop.first
+        assign carousel_navigation_class = carousel_navigation_class | append: ' visible'
+      endif
+    -%}
+    {%- capture index_attribute_block -%}data-navigation="{{ forloop.index0 }}"{%- endcapture -%}
+    {%- render 'carousel-navigation' with wrapper_class: carousel_navigation_class, data_attribute: index_attribute_block -%}
+  {%- endfor -%}
+{%- endcapture -%}
+{%- capture carousel_elements_blocks -%}
+  {%- for block in section.blocks -%}
+    {%- liquid
+      assign collection_has_more_products = false
+      assign current_block_collection_object = nil
+      if block.type == 'product_list'
+        assign featured_collection_products_block = block.settings.product_list
+      else
+        assign featured_collection_products_block = block.settings.collection.products
+        assign current_block_collection_object = block.settings.collection
+      endif
+      if current_block_collection_object and current_block_collection_object.products_count > max_products_for_block and block.type == 'collection'
+        assign collection_has_more_products = true
+      endif
+    -%}
+    <div class="featured-collection-slider__content carousel swiper{% if forloop.first %} visible{% endif %}" data-collection="{{ forloop.index0 }}" {{ block.shopify_attributes }}>
+      <div class="featured-collection-slider__products carousel__wrapper swiper-wrapper">
+        {%- for product_item_block in featured_collection_products_block limit: max_products_for_block -%}
+          <div class="featured-collection-slider__product carousel__slide swiper-slide">
+            {% render 'product-item', prod: product_item_block, collection: current_block_collection_object, aspect_ratio: settings.product_listing_aspect_ratio, product_columns: columns_desktop, ranking_enabled: section.settings.enable_ranking, ranking_index: forloop.index, ribbon_bg_color: section.settings.ribbon_bg_color, ribbon_font_color: section.settings.ribbon_font_color, hover_bg_color_1: section.settings.hover_bg_color_1, hover_bg_color_2: section.settings.hover_bg_color_2, hover_ribbon_bg_color: section.settings.hover_ribbon_bg_color %}
+          </div>
+        {%- else -%}
+          {%- for i in (1..max_products_for_block) -%}
+            <div class="featured-collection-slider__product carousel__slide swiper-slide">
+              {% render 'product-item', aspect_ratio: settings.product_listing_aspect_ratio, product_columns: columns_desktop, placeholder: true %}
+            </div>
+          {%- endfor -%}
+        {%- endfor -%}
+        {%- if block.settings.show_view_all and collection_has_more_products and block.settings.collection_name != blank -%}
+          <div class="featured-collection-slider__content-view-all-wrapper swiper-slide">
+            <div class="featured-collection-slider__content-view-all">
+              <h4 class="featured-collection-slider__content-view-all-header ff-heading fs-heading-4-base">{{ block.settings.collection_name | escape }}</h4>
+              <a href="{{ block.settings.collection.url }}" class="featured-collection-slider__view-all btn btn--callout">
+                <span>{{- 'collections.general.view_all' | t -}}</span>
+              </a>
+            </div>
+          </div>
+        {%- endif -%}
+      </div>
+    </div>
+  {%- endfor -%}
+{%- endcapture -%}
+<div class="featured-collection-slider__inner">
+  <div class="featured-collection-slider__meta{% if section.blocks.size == 1 %} carousel__navigation-wrapper{% endif %}">
+    <div class="section-introduction animation--section-introduction">
+      {%- if main_heading != blank -%}<{{ heading_tag_to_use }} class="featured-collection-slider__heading section-introduction__heading ff-heading fs-heading-3-base">{{ main_heading }}</{{ heading_tag_to_use }}>{%- endif -%}
+      {%- unless section.settings.subheading == blank -%}<div class="featured-collection-slider__subheading section-introduction__subheading rte ff-body fs-body-100">{{ section.settings.subheading }}</div>{%- endunless -%}
+      {%- render 'button-block' with wrapper_class: "featured-collection-slider__header-button section-introduction__button", link: section.settings.link, label: section.settings.link_text, button_style: "btn--callout" -%}
+    </div>
+    {%- if section.blocks.size == 1 -%}
+      {{ navigation_buttons_blocks }}
+    {%- elsif section.blocks.size > 1 -%}
+      <div class="featured-collection-slider__meta-controls">
+        <ul class="featured-collection-slider__navigation-list animation--controls">{{ navigation_list_items_blocks }}</ul>
+        {{ navigation_buttons_blocks }}
+      </div>
+    {%- endif -%}
+  </div>
+  {{ carousel_elements_blocks }}
+</div>

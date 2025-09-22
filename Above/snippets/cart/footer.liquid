@@ -1,0 +1,48 @@
+{% comment %} Renders the footer of the cart, including subtotal and checkout buttons. {% endcomment %}
+<div class="cart__footer-wrapper">
+  <div class="cart__footer">
+    {%- render 'free-shipping-bar' -%}
+    <div class="cart__footer-inner">
+      {%- if settings.show_cart_notes -%}
+        <div class="cart__footer-order-note-wrapper">
+          <button type="button" class="cart__footer-order-note-trigger fs-body-75 btn btn--text-link" data-order-note-trigger>
+            <span class="cart__footer-order-note-trigger-text" data-cart-not-trigger-text>
+              {{ 'cart.general.order_note_button_add' | t }}
+            </span>
+          </button>
+          <div class="cart__footer-order-note-input" cart-note-input>
+            <label for="CartSpecialInstructions">{{ 'cart.general.order_note_label' | t }}</label>
+            <textarea name="note" id="CartSpecialInstructions" class="input">{{ cart.note }}</textarea>
+          </div>
+        </div>
+      {%- endif -%}
+
+      <div class="cart__footer-subtotal-wrapper" js-cart-footer-subtotal-wrapper>
+        <div class="cart__footer-subtotal">
+          <h3 class="ff-body fs-body-200">{{ 'cart.general.subtotal' | t }}</h3>
+          <span class="ff-body fs-body-200">
+            {{- cart.total_price | money -}}
+          </span>
+        </div>
+      </div>
+
+      <p class="cart__footer-tax-note ff-body fs-body-75 t-subdued rte">
+        {%- if cart.taxes_included and shop.shipping_policy.body != blank -%}
+          {{ 'cart.general.taxes_included_and_shipping_policy_html' | t: link: shop.shipping_policy.url }}
+        {%- else -%}
+          {{ 'cart.general.taxes_and_shipping_at_checkout' | t }}
+        {%- endif -%}
+      </p>
+
+      <div class="cart__input-buttons">
+        <button type="submit" name="checkout" class="cart__submit btn btn--full btn--primary">
+          {{ 'cart.general.checkout' | t }}
+        </button>
+      </div>
+
+      {%- if additional_checkout_buttons -%}
+        <div class="additional-checkout-buttons">{{ content_for_additional_checkout_buttons }}</div>
+      {%- endif -%}
+    </div>
+  </div>
+</div>

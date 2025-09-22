@@ -1,0 +1,28 @@
+{% comment %} Renders the main desktop navigation. All text is in English. {% endcomment %}
+<div
+  class="header__links-primary-scroll-container"
+  data-scroll-container
+  data-at-start="true"
+  data-at-end="{% if section.settings.layout contains 'nav-below' %}true{% else %}false{% endif %}"
+  data-axis="horizontal"
+>
+  <button class="scroll-button" data-position="start" title="{{ 'general.accessibility.previous' | t }}">
+    {%- render 'icon' with icon: 'chevron' -%}
+  </button>
+  <div class="scroll-overflow-indicator-wrap" data-position="start"><div class="scroll-overflow-indicator"></div></div>
+  <div data-scroll-container-viewport>
+    <div class="scroll-sentinal" data-position="start"></div>
+    <nav class="header__links header__links-primary" data-navigation>
+      {%- render 'navigation',
+        menu: linklists[section.settings.menu].links,
+        blocks: section.blocks,
+        featured_link_label: section.settings.featured_link_label
+      -%}
+    </nav>
+    <div class="scroll-sentinal" data-position="end"></div>
+  </div>
+  <div class="scroll-overflow-indicator-wrap" data-position="end"><div class="scroll-overflow-indicator"></div></div>
+  <button class="scroll-button" data-position="end" title="{{ 'general.accessibility.next' | t }}">
+    {%- render 'icon' with icon: 'chevron' -%}
+  </button>
+</div>

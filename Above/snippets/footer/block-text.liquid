@@ -1,0 +1,27 @@
+{% comment %} Renders a 'text' type footer block. {% endcomment %}
+{%- assign rendered_image = blank -%}
+{%- if block.settings.image != blank -%}
+  {%- capture rendered_image -%}
+    {%- render 'image', image: block.settings.image, wrapper_class: 'footer__image', sizes_px: block.settings.image_max_width -%}
+  {%- endcapture -%}
+{%- endif -%}
+
+{%- if block.settings.image_placement == 'above_text' -%}
+  {{ rendered_image }}
+{%- endif -%}
+
+<div class="fs-body-100 footer__text">{{ block.settings.text }}</div>
+
+{%- if rendered_image != blank and block.settings.image_placement == 'below_text' -%}
+  {{ rendered_image }}
+{%- endif -%}
+
+{%- if block.settings.show_social_icons -%}
+  {%- render 'social-icons' -%}
+{%- endif -%}
+
+{%- if shop.features.follow_on_shop? and block.settings.enable_follow_on_shop -%}
+  <div class="footer__follow-on-shop">
+    {{ shop | login_button: action: 'follow' }}
+  </div>
+{%- endif -%}

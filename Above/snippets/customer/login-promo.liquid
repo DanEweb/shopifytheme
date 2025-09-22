@@ -1,0 +1,23 @@
+{% comment %} Renders the promotional content for the login page. {% endcomment %}
+<div class="login-promo">
+  {%- if section.settings.image != blank -%}
+    <div class="login-promo__image-wrapper">
+      {{ section.settings.image | image_url: width: 1200 | image_tag: loading: 'lazy', class: 'login-promo__image' }}
+    </div>
+  {%- else -%}
+    <div class="login-promo__image-placeholder">
+      {{ 'image' | placeholder_svg_tag: 'placeholder-svg' }}
+    </div>
+  {%- endif -%}
+
+  {%- if section.settings.heading != blank or section.settings.text != blank -%}
+    <div class="login-promo__content">
+      {%- if section.settings.heading != blank -%}
+        <h2 class="login-promo__heading ff-heading fs-heading-3-base">{{ section.settings.heading }}</h2>
+      {%- endif -%}
+      {%- if section.settings.text != blank -%}
+        <div class="login-promo__text rte fs-body-100">{{ section.settings.text }}</div>
+      {%- endif -%}
+    </div>
+  {%- endif -%}
+</div>

@@ -1,0 +1,37 @@
+{% comment %} Renders header icons: search, account, wishlist, cart. All text is in English. {% endcomment %}
+<a
+  class="header__icon-touch header__icon-touch--search {% if settings.enable_quick_search %}no-transition{% endif %}"
+  href="{{ routes.search_url }}"
+  {% if settings.enable_quick_search %}data-search{% endif %}
+  aria-label="{{ 'general.accessibility.open_search' | t }}"
+  aria-controls="MainQuickSearch"
+  aria-expanded="false"
+>
+  {%- render 'icon-button', icon: 'header-search' -%}
+  {%- render 'icon-button', icon: 'header-menu-close' -%}
+</a>
+
+{%- if shop.customer_accounts_enabled -%}
+  <a
+    class="header__icon-touch header__icon-touch--account"
+    href="{{ routes.account_url }}"
+    aria-label="{{ 'general.accessibility.go_account' | t }}"
+  >
+    {%- render 'icon-button', icon: 'header-account' -%}
+  </a>
+{%- endif -%}
+
+<span class="iwish-float-icon">
+  <a href="/pages/favorites" aria-label="Favorites">♡</a>
+</span>
+
+<a
+  class="header__icon-touch no-transition"
+  href="{{ routes.cart_url }}"
+  aria-label="{{ 'general.accessibility.open_cart' | t }}"
+  data-js-cart-icon="{{ section.settings.cart_icon }}"
+>
+  {%- assign cart_icon_name = 'header-shopping-' | append: section.settings.cart_icon -%}
+  {%- render 'icon-button', icon: cart_icon_name -%}
+  <span data-js-cart-count>{{ cart.item_count }}</span>
+</a>

@@ -1,0 +1,52 @@
+{% comment %} Renders the right column of the product page, including title, price, form, etc. {% endcomment %}
+{%- render 'product-blocks',
+  blocks: section.blocks,
+  prod: product,
+  column: 'right',
+  current_variant: current_variant,
+  featured_media: featured_media
+-%}
+
+{% if section.settings.custom_slider_enable %}
+  {%- assign slide_items_count = 0 -%}
+  {%- capture slide_items_html -%}
+    {% for block in section.blocks %}
+      {% if block.type == 'image_slide_item' %}
+        {%- assign slide_items_count = slide_items_count | plus: 1 -%}
+        <div class="custom-slide-item">
+          {% if block.settings.slide_link != blank %}<a href="{{ block.settings.slide_link }}">{% endif %}
+            {% if block.settings.slide_image != blank %}
+              <img src="{{ block.settings.slide_image | image_url: width: 1200 }}" alt="{{ block.settings.slide_image.alt | default: block.settings.slide_caption | escape }}" loading="lazy">
+            {% else %}
+              {{ 'image' | placeholder_svg_tag: 'placeholder-svg' }}
+            {% endif %}
+            {% if block.settings.slide_caption != blank %}<p class="custom-slide-caption">{{ block.settings.slide_caption | escape }}</p>{% endif %}
+          {% if block.settings.slide_link != blank %}</a>{% endif %}
+        </div>
+      {% endif %}
+    {% endfor %}
+  {%- endcapture -%}
+
+  {% if slide_items_count > 0 %}
+    <div class="product-block-custom-liquid product__block product__block--medium custom-product-overview-slider-wrapper">
+      <div class="custom-product-overview-slider-{{ section.id }} slick-slider-placeholder">
+        {{ slide_items_html }}
+      </div>
+    </div>
+  {% endif %}
+{% endif %}
+
+{% liquid
+  assign buy_buttons_enabled = section.blocks | where: 'type', 'buy_buttons'
+  if buy_buttons_enabled == blank
+    render 'product-form', prod: product, current_variant: current_variant, hidden: true
+  endif
+%}
+
+<p class="visually-hidden" data-product-status aria-live="polite" role="status"></p>
+<p class="visually-hidden" data-loader-status aria-live="assertive" role="alert" aria-hidden="true">{{ 'products.product.loader_label' | t }}</p>
+
+{% liquid
+  assign review_title = 'products.product.reviews' | t
+  render 'product-block-accordion', classes: 'product-reviews hidden', heading: review_title, small_text: true
+%}

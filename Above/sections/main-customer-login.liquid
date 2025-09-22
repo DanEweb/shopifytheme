@@ -1,0 +1,46 @@
+{{ 'template-customers.css' | asset_url | stylesheet_tag }}
+{{ 'section-customer-login.css' | asset_url | stylesheet_tag }}
+
+<section
+  class="customer-login-section"
+  data-section-id="{{ section.id }}"
+  data-section-type="login"
+>
+  <div class="customer-login__layout">
+    <div class="customer-login__promo-column">
+      {% render 'customer/login-promo', section: section %}
+    </div>
+    <div class="customer-login__form-column">
+      {% render 'customer/login-form' %}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Customer Login",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Promotional Content"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Image"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Welcome Back"
+    },
+    {
+      "type": "richtext",
+      "id": "text",
+      "label": "Text",
+      "default": "<p>Use this space to welcome customers back to your store.</p>"
+    }
+  ]
+}
+{% endschema %}

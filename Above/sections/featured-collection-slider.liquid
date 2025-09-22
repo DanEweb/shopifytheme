@@ -1,0 +1,312 @@
+{% comment %} --- Liquid: 공통 변수 설정 --- {% endcomment %}
+{%- liquid
+  assign current_mode = section.settings.recommendation_mode
+  assign main_heading = section.settings.heading | escape
+  assign heading_tag_to_use = section.settings.heading_tag | default: 'h2'
+  assign text_color_style = section.settings.text_color
+  assign bg_color_style = section.settings.bg_color
+  assign section_padding_class = section.settings.section_padding
+  assign max_products_general = section.settings.maximum_products
+  assign columns_desktop = section.settings.columns
+  assign columns_mobile = section.settings.mobile_columns
+  assign divider_style_class = section.settings.divider_style
+
+  assign enable_animation_class = ''
+  if settings.enable_section_animations and section.settings.enable_animation
+    assign enable_animation_class = ' animation animation--list-slider'
+  endif
+-%}
+
+<style>
+  #shopify-section-{{ section.id }} .product-item__meta {
+    background-color: {{ section.settings.card_meta_bg_color }};
+  }
+  #shopify-section-{{ section.id }} .product-item__meta .product-item__product-title a,
+  #shopify-section-{{ section.id }} .product-item__meta .product-item__price {
+    color: {{ section.settings.card_text_color }};
+    transition: color 0.3s ease;
+  }
+  #shopify-section-{{ section.id }} .product-item:hover .product-item__meta {
+    background-color: {{ section.settings.card_meta_bg_color_hover }};
+  }
+  #shopify-section-{{ section.id }} .product-item:hover .product-item__meta .product-item__product-title a,
+  #shopify-section-{{ section.id }} .product-item:hover .product-item__meta .product-item__price {
+    color: {{ section.settings.card_text_color_hover }};
+  }
+  #shopify-section-{{ section.id }} .product-item:hover .ranking-corner {
+    background-color: {{ section.settings.hover_ribbon_bg_color }} !important;
+    transition: background-color 0.3s ease;
+  }
+</style>
+
+<div class="featured-collection-slider featured-collection-slider--mobile-per-view-{{ columns_mobile }} featured-collection-slider--per-view-{{ columns_desktop }} section section--includes-product-items section--divider-{{ divider_style_class }} {{ section_padding_class }} {{ enable_animation_class }}"
+     style="color: {{ text_color_style }}; background-color: {{ bg_color_style }};"
+     data-section-id="{{ section.id }}"
+     data-section-type="featured-collection-slider"
+     data-recommendation-mode="{{ current_mode }}"
+     data-limit="{{ section.settings.products_limit_recently_viewed }}"
+     data-columns-desktop="{{ columns_desktop }}"
+     data-columns-mobile="{{ columns_mobile }}">
+
+  {% case current_mode %}
+    {% when 'dynamic_tags' %}
+      {% render 'featured-collection/recommendations-dynamic-tags', section: section, product: product, main_heading: main_heading, heading_tag_to_use: heading_tag_to_use, max_products_general: max_products_general, columns_desktop: columns_desktop %}
+    {% when 'dynamic_type' %}
+      {% render 'featured-collection/recommendations-dynamic-type', section: section, product: product, main_heading: main_heading, heading_tag_to_use: heading_tag_to_use, max_products_general: max_products_general, columns_desktop: columns_desktop %}
+    {% when 'recently_viewed' %}
+      {% render 'featured-collection/recommendations-recently-viewed', section: section, heading_tag_to_use: heading_tag_to_use %}
+    {% when 'blocks' %}
+      {% render 'featured-collection/recommendations-blocks', section: section, main_heading: main_heading, heading_tag_to_use: heading_tag_to_use, max_products_general: max_products_general, columns_desktop: columns_desktop %}
+  {% endcase %}
+
+</div>
+
+{% schema %}
+{
+  "name": "상품 추천 슬라이더",
+  "tag": "section",
+  "class": "featured-collections-slider-wrap",
+  "disabled_on": {
+    "groups": ["header", "custom.overlay"],
+    "templates": ["password"]
+  },
+  "stylesheet": "section-featured-collection-slider.css",
+  "javascript": "section-featured-collection-slider.js",
+  "settings": [
+    {
+      "type": "select",
+      "id": "recommendation_mode",
+      "label": "추천 모드 선택",
+      "options": [
+        { "value": "blocks", "label": "블록 기반 (탭/여러 컬렉션)" },
+        { "value": "dynamic_tags", "label": "상품 태그 기반 (상품 페이지 전용)" },
+        { "value": "dynamic_type", "label": "상품 타입 기반 (상품 페이지 전용)" },
+        { "value": "recently_viewed", "label": "최근 본 상품" }
+      ],
+      "default": "blocks",
+      "info": "슬라이더에 표시할 상품 추천 방식을 선택합니다."
+    },
+    // (기존 schema의 나머지 설정들은 여기에 그대로 유지됩니다... 생략)
+    {
+      "type": "text",
+      "id": "dynamic_heading_override",
+      "label": "동적 표시 시 제목 (선택 사항)",
+      "info": "'상품 태그/타입 기반' 모드가 선택된 경우에만 사용됩니다. 비워두면 상품 유형에 따라 기본 생성된 제목이 표시됩니다."
+    },
+    {
+      "type": "range",
+      "id": "products_limit_recently_viewed",
+      "min": 2,
+      "max": 12,
+      "step": 1,
+      "label": "'최근 본 상품' 표시 개수",
+      "default": 8,
+      "info": "'최근 본 상품' 모드가 선택된 경우에만 적용됩니다."
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "제목 (기본)",
+      "default": "Featured collection"
+    },
+    {
+      "id": "heading_tag",
+      "type": "select",
+      "label": "제목 태그",
+      "default": "h2",
+      "options": [
+        { "value": "h2", "label": "H2" }, { "value": "h3", "label": "H3" },
+        { "value": "h4", "label": "H4" }, { "value": "h5", "label": "H5" },
+        { "value": "h6", "label": "H6" }
+      ]
+    },
+    {
+      "type": "richtext",
+      "id": "subheading",
+      "label": "소제목"
+    },
+    {
+      "id": "link",
+      "type": "url",
+      "label": "버튼 링크"
+    },
+    {
+      "id": "link_text",
+      "type": "text",
+      "label": "버튼 텍스트"
+    },
+    {
+      "type": "header",
+      "content": "상품 목록 설정"
+    },
+    {
+      "type": "range",
+      "id": "maximum_products",
+      "label": "최대 표시 상품 수",
+      "min": 3,
+      "max": 15,
+      "step": 1,
+      "default": 8
+    },
+    {
+      "type": "select",
+      "id": "columns",
+      "label": "한 줄에 표시할 상품 수 (데스크톱)",
+      "default": "4",
+      "options": [
+        { "value": "3", "label": "3" }, { "value": "4", "label": "4" }, { "value": "5", "label": "5" }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "mobile_columns",
+      "label": "한 줄에 표시할 상품 수 (모바일)",
+      "default": "2",
+      "options": [
+        { "value": "1", "label": "1" }, { "value": "2", "label": "2" }
+      ]
+    },
+    {
+      "type": "header",
+      "content": "섹션 스타일"
+    },
+    {
+      "id": "enable_animation",
+      "type": "checkbox",
+      "label": "섹션 로드 시 애니메이션 활성화",
+      "default": true
+    },
+    {
+      "type": "select",
+      "id": "divider_style",
+      "label": "섹션 구분선 스타일",
+      "default": "none",
+      "options": [
+        { "label": "없음", "value": "none" }, { "label": "실선", "value": "solid" }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "section_padding",
+      "label": "섹션 상하 여백",
+      "default": "section--vertical-padding-top-bottom",
+      "options": [
+        { "label": "없음", "value": "section--vertical-padding-none" },
+        { "label": "위아래 모두", "value": "section--vertical-padding-top-bottom" },
+        { "label": "위만", "value": "section--vertical-padding-top-only" },
+        { "label": "아래만", "value": "section--vertical-padding-bottom-only" }
+      ]
+    },
+    {
+      "type": "color",
+      "id": "bg_color",
+      "label": "섹션 배경색",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "섹션 제목/탭 텍스트 색상",
+      "default": "#333333"
+    },
+    {
+      "type": "header",
+      "content": "카드 스타일 설정"
+    },
+    {
+      "type": "color",
+      "id": "card_text_color",
+      "label": "카드 텍스트 색상",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "card_text_color_hover",
+      "label": "카드 텍스트 색상 (호버)",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "color",
+      "id": "card_meta_bg_color",
+      "label": "카드 텍스트 영역 배경색 (기본)",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "color",
+      "id": "card_meta_bg_color_hover",
+      "label": "카드 텍스트 영역 배경색 (호버)",
+      "default": "#F5F5F5"
+    },
+    {
+      "type": "header",
+      "content": "랭킹 표시 설정"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_ranking",
+      "label": "랭킹 번호 표시",
+      "default": false
+    },
+    {
+      "type": "color",
+      "id": "ribbon_bg_color",
+      "label": "랭킹 리본 배경색",
+      "default":"#C40033"
+    },
+    {
+      "type": "color",
+      "id": "ribbon_font_color",
+      "label": "랭킹 번호 폰트 색상",
+      "default":"#FFFFFF"
+    },
+    {
+      "type": "color",
+      "id": "hover_bg_color_1",
+      "label": "호버 시 배경색 1",
+      "default": "#a00032"
+    },
+    {
+      "type": "color",
+      "id": "hover_bg_color_2",
+      "label": "호버 시 배경색 2",
+      "default": "#be002c"
+    },
+    {
+      "type": "color",
+      "id": "hover_ribbon_bg_color",
+      "label": "호버 시 리본 배경색",
+      "default": "#ffffff"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "collection",
+      "name": "컬렉션",
+      "limit": 3,
+      "settings": [
+        { "id": "show_view_all", "type": "checkbox", "label": "'모두 보기' 버튼 표시", "default": true },
+        { "id": "collection", "type": "collection", "label": "컬렉션 선택" },
+        { "type": "text", "id": "collection_name", "label": "탭 이름", "default": "Collection" }
+      ]
+    },
+    {
+      "type": "product_list",
+      "name": "상품 목록",
+      "limit": 3,
+      "settings": [
+        { "id": "product_list", "type": "product_list", "label": "상품 선택" },
+        { "type": "text", "id": "collection_name", "label": "탭 이름", "default": "Collection" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "상품 추천 슬라이더",
+      "blocks": [
+        { "type": "collection", "settings": { "collection_name": "First collection" } },
+        { "type": "collection", "settings": { "collection_name": "Second collection" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

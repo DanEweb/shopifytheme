@@ -1,0 +1,21 @@
+{% comment %} Renders the bottom part of the footer with credits, selectors, and payment icons. {% endcomment %}
+<div class="footer__bottom-left">
+  {%- if locale_selector or country_selector -%}
+    {%- render 'cross-border', show_locale: locale_selector, show_country: country_selector, id: 'footer', defer_styles: true -%}
+  {%- endif -%}
+  <div class="footer__credits fs-body-50">
+    <p>
+      {{ 'sections.footer.copyright' | t }} &copy; {{ 'now' | date: '%Y' }}, {{ shop.name | link_to: '/' }}.
+      {{ 'sections.footer.rights' | t }}
+      {{ 'sections.footer.see_terms' | t }}
+    </p>
+    {{ section.settings.additional_copyright_text }}
+    <p>{{ powered_by_link | replace: 'rel="nofollow"', 'rel="nofollow noopener"' }}</p>
+  </div>
+</div>
+
+<div class="footer__bottom-right">
+  {%- if payment_icons -%}
+    {%- render 'payment-icons' -%}
+  {%- endif -%}
+</div>

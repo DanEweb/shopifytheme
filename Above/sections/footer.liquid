@@ -1,0 +1,129 @@
+{%- liquid
+  assign enable_locale_selector = section.settings.enable_locale_selector
+  assign enable_country_selector = section.settings.enable_country_selector
+  assign show_payment_icons = section.settings.show_payment_icons
+
+  assign locale_selector = false
+  if enable_locale_selector and shop.published_locales.size > 1
+    assign locale_selector = true
+  endif
+
+  assign country_selector = false
+  if enable_country_selector and localization.available_countries.size > 1
+    assign country_selector = true
+  endif
+
+  assign payment_icons = false
+  if show_payment_icons and shop.enabled_payment_types != empty
+    assign payment_icons = true
+  endif
+-%}
+
+<div
+  class="footer section"
+  data-section-id="{{ section.id }}"
+  data-section-type="footer"
+  style="
+    --color-background-input: {{ settings.color_text_footer | color_modify: 'alpha', 0.2 }};
+    --color-text-input: {{ settings.color_text_footer | color_modify: 'alpha', 0.95 }};
+  "
+>
+  <div class="footer__inner">
+    <div class="footer__groups">
+      {%- for block in section.blocks -%}
+        <div
+          class="footer__group footer__group--{{ block.type }} {% if block.settings.collapse_on_mobile and block.settings.title != blank %}footer__group--collapse{% endif %}"
+          style="--desktop-width: {{ block.settings.desktop_width }}%; --desktop-padding: {{ block.settings.desktop_padding }}%;"
+          {{ block.shopify_attributes }}
+        >
+          {%- if block.settings.title != blank -%}
+            <h4 class="footer__header ff-body {% if block.settings.collapse_on_mobile %} footer__header--collapsed{% endif %}">
+              <span class="footer__heading fs-accent">{{ block.settings.title }}</span>
+            </h4>
+            {%- if block.settings.collapse_on_mobile -%}
+              <button type="button" class="footer__header ff-body" data-header>
+                <span class="footer__heading fs-accent">{{ block.settings.title }}</span>
+                <span class="footer__arrow">{% render 'icon', icon: 'chevron-small' %}</span>
+              </button>
+            {%- endif -%}
+          {%- endif -%}
+
+          <div class="footer__group-content">
+            {%- case block.type -%}
+              {%- when 'text' -%}
+                {%- render 'footer/block-text', block: block -%}
+              {%- when 'links' -%}
+                {%- render 'footer/block-links', block: block -%}
+              {%- when 'newsletter' -%}
+                {%- render 'footer/block-newsletter', block: block, customer: customer -%}
+              {%- when 'liquid' -%}
+                <div class="footer__liquid fs-body-100">{{ block.settings.liquid }}</div>
+            {%- endcase -%}
+          </div>
+        </div>
+      {%- endfor -%}
+    </div>
+
+    <div class="footer__bottom">
+      {%- render 'footer/bottom-content',
+        section: section,
+        locale_selector: locale_selector,
+        country_selector: country_selector,
+        payment_icons: payment_icons,
+        shop: shop,
+        powered_by_link: powered_by_link
+      -%}
+    </div>
+  </div>
+</div>
+
+{% schema %}
+  {
+    "name": "Footer",
+    "tag": "footer",
+    "class": "footer__parent",
+    "settings": [
+      {
+        "type": "header",
+        "content": "Language and region"
+      },
+      {
+        "type": "checkbox",
+        "id": "enable_locale_selector",
+        "label": "Enable language selector",
+        "default": true
+      },
+      {
+        "type": "checkbox",
+        "id": "enable_country_selector",
+        "label": "Enable country/region selector",
+        "default": true
+      },
+      {
+        "type": "header",
+        "content": "Payment methods"
+      },
+      {
+        "id": "show_payment_icons",
+        "type": "checkbox",
+        "label": "Show payment icons",
+        "default": true
+      }
+    ],
+    "blocks": [
+      {
+        "type": "text",
+        "name": "Text"
+      },
+      {
+        "type": "links",
+        "name": "Link list"
+      },
+      {
+        "type": "newsletter",
+        "name": "Newsletter",
+        "limit": 1
+      }
+    ]
+  }
+{% endschema %}

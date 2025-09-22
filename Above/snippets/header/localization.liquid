@@ -1,0 +1,22 @@
+{% comment %} Renders locale and country selectors. All text is in English. {% endcomment %}
+{%- liquid
+  assign locale_selector = false
+  if section.settings.enable_locale_selector and shop.published_locales.size > 1
+    assign locale_selector = true
+  endif
+
+  assign country_selector = false
+  if section.settings.enable_country_selector and localization.available_countries.size > 1
+    assign country_selector = true
+  endif
+-%}
+{%- if locale_selector or country_selector -%}
+  <nav class="header__cross-border fs-body-50" data-secondary-navigation>
+    {%- render 'cross-border',
+      show_locale: locale_selector,
+      show_country: country_selector,
+      id: 'header',
+      desktop_only: true
+    -%}
+  </nav>
+{%- endif -%}

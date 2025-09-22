@@ -1,0 +1,42 @@
+{% comment %}
+  Renders the product media gallery for desktop and mobile.
+  Includes ID for sticky functionality.
+{% endcomment %}
+
+<div id="ProductMediaGallery-{{ section.id }}" class="product__media-gallery">
+  {%- liquid
+    assign gallery_style_mobile = section.settings.gallery_style_mobile
+    assign image_aspect_ratio = section.settings.image_aspect_ratio
+    if product.media.size == 1
+      assign gallery_style_mobile = 'list'
+    endif
+  -%}
+  
+  {% comment %} Mobile Gallery {% endcomment %}
+  <div class="product__media-container below-mobile {% if gallery_style_mobile == 'carousel' %}carousel swiper{% endif %}{% if section.settings.enable_product_lightbox %} lightbox-media-container{% endif %}" data-gallery-style="{{ gallery_style_mobile }}">
+    <div class="product__media {% if gallery_style_mobile == 'carousel' %}carousel__wrapper swiper-wrapper{% endif %}">
+      {%- for media in product.media -%}
+        <div class="product__media-item {% if gallery_style_mobile == 'carousel' %}carousel_slide swiper-slide{% endif %}" data-media-item-id="{{ media.id }}">
+          {%- render 'media', media: media, featured_media: featured_media, enable_product_lightbox: section.settings.enable_product_lightbox, loop_video: section.settings.enable_video_looping, aspect_ratio: image_aspect_ratio, sizes: '90vw', within_carousel: gallery_style_mobile == 'carousel' -%}
+        </div>
+      {%- endfor -%}
+    </div>
+    {%- if gallery_style_mobile == 'carousel' -%}
+      <div class="swiper-pagination"></div>
+    {%- endif -%}
+  </div>
+
+  {% comment %} Desktop Gallery {% endcomment %}
+  <div class="product__media-container above-mobile{% if section.settings.enable_product_lightbox %} lightbox-media-container{% endif %}" data-gallery-style="{{ section.settings.gallery_style }}">
+    {%- if section.settings.gallery_style == 'thumbnails' -%}
+      {%- render 'product-thumbnails', orientation: 'vertical', featured_media: featured_media, aspect_ratio: image_aspect_ratio -%}
+    {%- endif -%}
+    <div class="product__media">
+      {%- for media in product.media -%}
+        <div class="product__media-item" data-media-item-id="{{ media.id }}">
+          {%- render 'media', media: media, featured_media: featured_media, enable_product_lightbox: section.settings.enable_product_lightbox, loop_video: section.settings.enable_video_looping, aspect_ratio: image_aspect_ratio, sizes: '50vw' -%}
+        </div>
+      {%- endfor -%}
+    </div>
+  </div>
+</div>

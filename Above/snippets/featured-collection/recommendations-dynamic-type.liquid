@@ -1,0 +1,40 @@
+{%- liquid
+  assign use_dynamic_logic = false
+  assign dynamic_collection = nil
+  assign dynamic_title = ''
+  if request.page_type == 'product' and product != blank and product.type != blank
+    assign type_as_handle = product.type | handleize
+    if collections[type_as_handle].products_count > 0
+      assign dynamic_collection = collections[type_as_handle]
+      assign use_dynamic_logic = true
+      if section.settings.dynamic_heading_override != blank
+        assign dynamic_title = section.settings.dynamic_heading_override | escape
+      else
+        assign dynamic_title = dynamic_collection.title | escape
+      endif
+    endif
+  endif
+-%}
+{% if use_dynamic_logic %}
+  <div class="featured-collection-slider__inner">
+    <div class="featured-collection-slider__meta carousel__navigation-wrapper">
+      <div class="section-introduction animation--section-introduction">
+        {%- if dynamic_title != blank -%}<{{ heading_tag_to_use }} class="featured-collection-slider__heading section-introduction__heading ff-heading fs-heading-3-base">{{ dynamic_title }}</{{ heading_tag_to_use }}>{%- endif -%}
+      </div>
+      {%- render 'carousel-navigation' with wrapper_class: 'featured-collection-slider__navigation-buttons animation--controls visible', data_attribute: 'data-navigation="0"' -%}
+    </div>
+    <div class="featured-collection-slider__content carousel swiper visible" data-collection="0">
+      <div class="featured-collection-slider__products carousel__wrapper swiper-wrapper">
+        {%- for product_item_dyn in dynamic_collection.products limit: max_products_general -%}
+          {%- if product_item_dyn.id != product.id -%}
+            <div class="featured-collection-slider__product carousel__slide swiper-slide">
+              {% render 'product-item', prod: product_item_dyn, collection: dynamic_collection, aspect_ratio: settings.product_listing_aspect_ratio, product_columns: columns_desktop, ranking_enabled: section.settings.enable_ranking, ranking_index: forloop.index, ribbon_bg_color: section.settings.ribbon_bg_color, ribbon_font_color: section.settings.ribbon_font_color, hover_bg_color_1: section.settings.hover_bg_color_1, hover_bg_color_2: section.settings.hover_bg_color_2, hover_ribbon_bg_color: section.settings.hover_ribbon_bg_color %}
+            </div>
+          {%- endif -%}
+        {%- endfor -%}
+      </div>
+    </div>
+  </div>
+{% else %}
+  <div style="padding: 20px 0; text-align: center;"><p>같은 타입의 다른 상품을 찾을 수 없거나, 현재 페이지에서는 이 기능을 사용할 수 없습니다.</p></div>
+{% endif %}

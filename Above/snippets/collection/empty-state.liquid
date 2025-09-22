@@ -1,0 +1,7 @@
+{% comment %}
+  Renders the empty state message when a collection has no products.
+{% endcomment %}
+<div class="collection__empty ta-c">
+  <p class="fs-body-100 fs-body-200-ns">{{ 'collections.general.no_matches' | t }}</p>
+  <a class="btn btn--text-link" href="{{ routes.all_products_collection_url }}">{{ 'general.404.link' | t }}</a>
+</div>

@@ -1,0 +1,120 @@
+{%- liquid
+  assign transparent_header_enabled = false
+  if section.settings.enable_transparent_on_home and template.name == 'index'
+    assign transparent_header_enabled = true
+  endif
+
+  assign enable_transparent_template_list = section.settings.enable_transparent_template_list | downcase | split: ', '
+  for template_item in enable_transparent_template_list
+    if template_item contains '.'
+      assign template_parts = template_item | split: '.'
+      if template_parts.first == template.name and template_parts.last == template.suffix
+        assign transparent_header_enabled = true
+        break
+      endif
+    elsif template_item == template.name
+      assign transparent_header_enabled = true
+      break
+    endif
+  endfor
+
+  assign layout = section.settings.layout
+  assign logo_position = layout | split: '_' | first | replace: 'logo-', ''
+  assign navigation_position = layout | split: '_' | last | replace: 'nav-', ''
+-%}
+
+<script>
+  {% comment %} This logic runs immediately to prevent layout shifts. {% endcomment %}
+  document.documentElement.classList.toggle('sticky-header-enabled', {{ section.settings.enable_sticky_header | json }});
+  document.body.classList.toggle('header-transparent', {{ transparent_header_enabled | json }});
+</script>
+
+<header
+  data-section-id="{{ section.id }}"
+  data-section-type="header"
+  {% if section.settings.enable_sticky_header %}data-enable-sticky-header="true"{% endif %}
+  {% if transparent_header_enabled %}data-transparent-header="true"{% endif %}
+  class="header header--layout-{{ layout | replace: '_', '-' }} {% if section.settings.logo %}header--has-logo{% endif %} {% if transparent_header_enabled %}header--transparent{% endif %}"
+  style="--logo-width: {{ section.settings.logo_width }}px; --mobile-logo-width: {{ section.settings.mobile_logo_width }}px; --color-text-transparent: {{ section.settings.color_text_transparent }};"
+>
+  <div class="header__inner">
+    <div class="header__row header__row-desktop upper">
+      <div class="header__row-segment left">
+        {%- if logo_position == 'center' -%}
+          {%- render 'header/navigation-secondary', section: section -%}
+        {%- elsif navigation_position == 'below' -%}
+          {%- render 'header/logo', section: section, logo_sizes: '(max-width: 960px) 150px, 200px' -%}
+        {%- endif -%}
+      </div>
+      <div class="header__row-segment right">
+        {%- if logo_position == 'left' -%}
+          {%- render 'header/navigation-secondary', section: section -%}
+        {%- endif -%}
+        {%- if section.settings.show_social_media -%}{%- render 'social-icons' -%}{%- endif -%}
+        {%- render 'header/localization', section: section -%}
+      </div>
+    </div>
+
+    {%- if logo_position == 'center' and navigation_position == 'below' -%}
+      <div class="header__row header__row-desktop logo-only">
+        {%- render 'header/logo', section: section, logo_sizes: '(max-width: 960px) 150px, 200px' -%}
+      </div>
+    {%- endif -%}
+
+    <div class="header__row header__row-desktop lower {% if logo_position == 'center' or navigation_position == 'center' %}three-segment{% endif %}">
+      <div class="header__row-segment left">
+        {%- if navigation_position == 'left' -%}
+          {%- if logo_position == 'left' -%}
+            {%- render 'header/logo', section: section, logo_sizes: '(max-width: 960px) 150px, 200px' -%}
+          {%- endif -%}
+          {%- render 'header/navigation-primary', section: section -%}
+        {%- endif -%}
+      </div>
+      <div class="header__row-segment center">
+        {%- if logo_position == 'center' and navigation_position != 'below' -%}
+          {%- render 'header/logo', section: section, logo_sizes: '(max-width: 960px) 150px, 200px' -%}
+        {%- elsif navigation_position == 'center' -%}
+          {%- render 'header/navigation-primary', section: section -%}
+        {%- endif -%}
+      </div>
+      <div class="header__row-segment right">
+        {%- render 'header/icons', section: section -%}
+      </div>
+    </div>
+
+    <div class="header__row header__row-mobile {% if logo_position == 'center' %}three-segment{% endif %}">
+      <div class="header__row-segment left">
+        {%- if logo_position == 'left' -%}
+          {%- render 'header/logo', section: section, logo_sizes: '150px' -%}
+        {%- else -%}
+          <button class="header__menu-icon header__icon-touch" aria-label="{{ 'general.accessibility.open_menu' | t }}" aria-expanded="false" data-js-menu-button>
+            {%- render 'icon-button', icon: 'header-menu' -%}
+            {%- render 'icon-button', icon: 'header-menu-close' -%}
+          </button>
+        {%- endif -%}
+      </div>
+      {%- if logo_position == 'center' -%}
+        {%- render 'header/logo', section: section, logo_sizes: '150px' -%}
+      {%- endif -%}
+      <div class="header__row-segment right">
+        {%- if logo_position == 'left' -%}
+          {%- render 'header/icons', section: section -%}
+          <button class="header__menu-icon header__icon-touch" aria-label="{{ 'general.accessibility.open_menu' | t }}" aria-expanded="false" data-js-menu-button>
+            {%- render 'icon-button', icon: 'header-menu' -%}
+            {%- render 'icon-button', icon: 'header-menu-close' -%}
+          </button>
+        {%- else -%}
+          {%- render 'header/icons', section: section -%}
+        {%- endif -%}
+      </div>
+    </div>
+  </div>
+
+  {%- render 'drawer-menu', section: section -%}
+</header>
+
+{%- if settings.enable_confirmation_popup -%}
+  <div class="purchase-confirmation-popup" data-purchase-confirmation-popup>
+    <div class="purchase-confirmation-popup__inner"></div>
+  </div>
+{%- endif -%}

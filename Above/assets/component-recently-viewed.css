@@ -1,0 +1,17 @@
+/*
+  File: assets/component-recently-viewed.css
+  Purpose: Styles for the "Recently Viewed" products slider.
+*/
+
+/* "최근 본 상품" 슬라이더 네비게이션 강제 표시용 */
+.featured-collection-slider[data-recommendation-mode="recently_viewed"] .carousel__navigation-button {
+  display: flex !important;
+  visibility: visible !important;
+  pointer-events: auto !important;
+}
+
+/* "최근 본 상품" 슬라이더 비활성 화살표 스타일 보장 */
+.featured-collection-slider[data-recommendation-mode="recently_viewed"] .carousel__navigation-button.swiper-button-disabled {
+  opacity: 0.2 !important; /* 테마의 비활성 스타일(0.2)을 확실히 적용 */
+  cursor: not-allowed !important;
+}

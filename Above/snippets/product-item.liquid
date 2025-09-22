@@ -1,0 +1,78 @@
+{%- liquid
+  assign current_variant = prod.selected_or_first_available_variant
+  assign show_second_image_on_hover = false
+  if settings.product_listing_show_second_image_on_hover and prod.media.size > 1
+    assign show_second_image_on_hover = true
+  endif
+-%}
+<div class="product-item animation animation--item" style="--z-index-item: {{ forloop.index }};">
+  <div class="product-item__inner">
+    <div class="product-item__media {% if show_second_image_on_hover %} product-item__media--multiple-images{% endif %}">
+      <a class="product-item__image-link" href="{{ prod.url | within: collection }}" aria-label="{{ prod.title | escape }}">
+        {%- if prod.featured_media -%}
+          <div class="image product-item__image product-item__image--one {{ settings.product_listing_aspect_ratio }} animation--lazy-load" style="--object-fit: {{ settings.product_listing_media_fit }};">
+            <img
+              src="{{ prod.featured_media | image_url: width: 550, format: 'webp' }}"
+              alt="{{ prod.featured_media.alt | escape }}"
+              class="image__img"
+              loading="lazy"
+              width="{{ prod.featured_media.width }}"
+              height="{{ prod.featured_media.height }}"
+              srcset="{{ prod.featured_media | image_url: width: 165, format: 'webp' }} 165w, {{ prod.featured_media | image_url: width: 360, format: 'webp' }} 360w, {{ prod.featured_media | image_url: width: 550, format: 'webp' }} 550w, {{ prod.featured_media | image_url: width: 750, format: 'webp' }} 750w"
+              sizes="(max-width: 720px) 45vw, 25vw"
+              onload="this.parentElement.classList.add('loaded')"
+            >
+          </div>
+        {%- else -%}
+          <div class="image product-item__image product-item__image--one {{ settings.product_listing_aspect_ratio }} placeholder">
+            {{ 'product-1' | placeholder_svg_tag: 'placeholder-svg' }}
+          </div>
+        {%- endif -%}
+        {%- if show_second_image_on_hover and prod.media[1] -%}
+          <div class="image product-item__image product-item__image--two {{ settings.product_listing_aspect_ratio }}" style="--object-fit: {{ settings.product_listing_media_fit }};">
+             <img
+              src="{{ prod.media[1] | image_url: width: 550, format: 'webp' }}"
+              alt="{{ prod.media[1].alt | escape }}"
+              class="image__img"
+              loading="lazy"
+              width="{{ prod.media[1].width }}"
+              height="{{ prod.media[1].height }}"
+              srcset="{{ prod.media[1] | image_url: width: 165, format: 'webp' }} 165w, {{ prod.media[1] | image_url: width: 360, format: 'webp' }} 360w, {{ prod.media[1] | image_url: width: 550, format: 'webp' }} 550w, {{ prod.media[1] | image_url: width: 750, format: 'webp' }} 750w"
+              sizes="(max-width: 720px) 45vw, 25vw"
+            >
+          </div>
+        {%- endif -%}
+      </a>
+      {%- if ranking_enabled -%}
+        <span class="ranking-corner" style="background: {{ section.settings.ribbon_bg_color }};">
+          <span class="ranking-text" style="color: {{ section.settings.ribbon_font_color }} !important;">{{ ranking_index }}</span>
+        </span>
+      {%- endif -%}
+      <button type="button" class="iwish-icon" data-product-handle="{{ prod.handle }}" aria-label="{{ 'products.product.add_to_wishlist' | t }}">
+        <svg class="heart-icon outline" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12 21l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.18L12 21z" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <svg class="heart-icon filled" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" style="display:none;"><path d="M12 21l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.18L12 21z"/></svg>
+      </button>
+      {%- unless placeholder -%}
+        {%- render 'product-badges', prod: prod, show_sale_badge: settings.product_listing_show_sale_badge, show_custom_badges: settings.product_listing_show_custom_badges, show_sold_out_badge: settings.product_listing_show_sold_out_badge -%}
+      {%- endunless -%}
+    </div>
+    <div class="product-item__meta">
+      <div class="product-item__text ta-c">
+        <h4 class="ff-body product-item__product-title fs-product-card-title">
+          <a href="{{ prod.url | within: collection }}">{{ prod.title }}</a>
+        </h4>
+        {%- if settings.product_listing_show_vendor and prod.vendor -%}
+          <h5 class="ff-body fs-body-60 product-item__product-vendor">{{ prod.vendor }}</h5>
+        {%- endif -%}
+        
+        {% comment %} Price logic is now in a separate snippet for maintainability {% endcomment %}
+        {%- render 'product/price-listing', prod: prod -%}
+
+      </div>
+    </div>
+    <div class="product-item__hover-container"></div>
+    {%- if ranking_enabled -%}
+      <span class="product-item__hover-container" style="background:linear-gradient(45deg, {{ section.settings.hover_bg_color_1 }}, {{ section.settings.hover_bg_color_2 }});"></span>
+    {%- endif -%}
+  </div>
+</div>

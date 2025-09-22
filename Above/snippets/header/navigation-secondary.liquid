@@ -1,0 +1,6 @@
+{% comment %} Renders the secondary desktop navigation. All text is in English. {% endcomment %}
+{%- if section.settings.secondary_menu != blank and linklists[section.settings.secondary_menu].links.size > 0 -%}
+  <nav class="header__links header__links-secondary" data-secondary-navigation>
+    {%- render 'navigation', menu: linklists[section.settings.secondary_menu].links, no_children: true -%}
+  </nav>
+{%- endif -%}

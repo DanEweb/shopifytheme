@@ -1,0 +1,183 @@
+{%- liquid
+  assign current_variant = product.selected_or_first_available_variant
+  assign featured_media = current_variant.featured_media | default: product.featured_media
+  assign gallery_size = section.settings.gallery_size
+  assign show_mobile_carousel_images_full_width = section.settings.show_mobile_carousel_images_full_width
+  assign hide_mobile_carousel_dots = false
+  unless show_mobile_carousel_images_full_width
+    assign hide_mobile_carousel_dots = section.settings.hide_mobile_carousel_dots
+  endunless
+-%}
+
+<div
+  class="product"
+  data-section-id="{{ section.id }}"
+  data-section-type="product"
+  data-current-product-id="{{ current_variant.id }}"
+  data-enable-sticky-container="{{ section.settings.enable_sticky_product_details }}"
+  data-loop-mobile-carousel="{{ section.settings.enable_mobile_carousel_looping }}"
+  data-show-mobile-carousel-full-width="{{ show_mobile_carousel_images_full_width }}"
+  data-hide-mobile-carousel-dots="{{ hide_mobile_carousel_dots }}"
+  data-gallery-size="{{ gallery_size }}"
+  data-is-full-product="true"
+  data-product-handle="{{ product.handle }}"
+>
+  <h1 class="visually-hidden">{{ product.title }}</h1>
+
+  {%- if section.settings.show_breadcrumbs or section.settings.show_navigation_buttons -%}
+    <div class="product__breadcrumbs">
+      {%- render 'breadcrumbs', show_breadcrumbs: section.settings.show_breadcrumbs, show_navigation_buttons: section.settings.show_navigation_buttons -%}
+    </div>
+  {%- endif -%}
+
+  <div class="product__primary">
+    <div class="product__primary-left">
+      {%- render 'product/media-gallery', product: product, section: section, current_variant: current_variant, featured_media: featured_media -%}
+    </div>
+    <div class="product__details product__primary-right">
+      <div class="product__meta">
+        {%- render 'product/details-column', product: product, section: section, current_variant: current_variant, featured_media: featured_media -%}
+      </div>
+    </div>
+  </div>
+
+  <div class="product__bottom">
+     {%- capture left_side_blocks -%}{%- render 'product-blocks', blocks: section.blocks, prod: product, column: 'left' -%}{%- endcapture -%}
+     {%- unless left_side_blocks == blank -%}
+       <div class="left-side-blocks for-mobile">{{ left_side_blocks }}</div>
+     {%- endunless -%}
+  </div>
+</div>
+
+{%- render 'product/schema-and-json', product: product, current_variant: current_variant, section: section -%}
+
+{%- schema -%}
+{
+  "name": "Product overview",
+  "class": "main-product-section",
+  "tag": "section",
+  "stylesheet": "section-main-product.css",
+  "javascript": "section-main-product-sticky.js",
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "enable_sticky_product_details",
+      "label": "Enable sticky product gallery on desktop",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_breadcrumbs",
+      "label": "Show breadcrumbs",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "show_navigation_buttons",
+      "label": "Show navigation buttons",
+      "default": false,
+      "info": "Shows next/previous product links if the product is in a collection."
+    },
+    {
+      "type": "header",
+      "content": "Media Gallery"
+    },
+    {
+      "type": "select",
+      "id": "gallery_style",
+      "label": "Desktop gallery style",
+      "default": "grid",
+      "options": [
+        { "value": "grid", "label": "Grid" },
+        { "value": "list", "label": "List" },
+        { "value": "thumbnails", "label": "Thumbnails" }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "gallery_style_mobile",
+      "label": "Mobile gallery style",
+      "default": "carousel",
+      "options": [
+        { "value": "carousel", "label": "Carousel" },
+        { "value": "list", "label": "List" },
+        { "value": "grid", "label": "Grid" },
+        { "value": "thumbnails", "label": "Thumbnails" }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "gallery_size",
+      "label": "Media size",
+      "default": "large",
+      "options": [
+        { "value": "small", "label": "Small" },
+        { "value": "medium", "label": "Medium" },
+        { "value": "large", "label": "Large" },
+        { "value": "xlarge", "label": "Extra Large" }
+      ]
+    },
+    {
+      "id": "enable_video_looping",
+      "type": "checkbox",
+      "label": "Enable video looping",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_product_lightbox",
+      "label": "Enable lightbox on images",
+      "default": true
+    },
+    {
+      "type": "select",
+      "id": "image_aspect_ratio",
+      "label": "Aspect ratio",
+      "default": "natural",
+      "options": [
+        { "value": "natural", "label": "Natural" },
+        { "value": "square", "label": "Square" },
+        { "value": "portrait", "label": "Portrait" },
+        { "value": "landscape", "label": "Landscape" }
+      ]
+    },
+    {
+      "type": "header",
+      "content": "Custom Image Slider"
+    },
+    {
+      "type": "checkbox",
+      "id": "custom_slider_enable",
+      "label": "Enable custom slider",
+      "default": false
+    }
+  ],
+  "blocks": [
+    {
+      "type": "buy_buttons",
+      "name": "Buy buttons",
+      "limit": 1
+    },
+    {
+      "type": "description",
+      "name": "Description",
+      "limit": 1
+    },
+    {
+      "type": "variant_picker",
+      "name": "Variant picker",
+      "limit": 1
+    },
+    {
+      "type": "quantity_selector",
+      "name": "Quantity selector",
+      "limit": 1
+    },
+    {
+      "type": "product_header",
+      "name": "Product header",
+      "limit": 1
+    }
+  ]
+}
+{%- endschema -%}

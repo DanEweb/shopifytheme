@@ -1,0 +1,33 @@
+<div
+  class="cart page"
+  data-section-id="{{ section.id }}"
+  data-section-type="cart"
+>
+  <div class="cart__container page__inner">
+    {%- if cart.item_count >= 1 -%}
+      {%- render 'cart/form', cart: cart, settings: settings, section: section, additional_checkout_buttons: additional_checkout_buttons -%}
+    {%- else -%}
+      {%- render 'cart/empty-state', section: section, settings: settings -%}
+    {%- endif -%}
+  </div>
+</div>
+
+{% schema %}
+{
+  "tag": "section",
+  "name": "Cart",
+  "class": "cart-section",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Empty Cart Promotion"
+    },
+    {
+      "id": "continue_shopping_link",
+      "type": "url",
+      "label": "Continue shopping link",
+      "default": "/collections/all"
+    }
+  ]
+}
+{% endschema %}

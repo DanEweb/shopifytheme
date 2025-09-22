@@ -1,0 +1,139 @@
+{%- liquid
+  assign per_page = section.settings.rows | times: section.settings.columns_desktop
+-%}
+
+<section
+  data-section-id="{{ section.id }}"
+  data-section-type="collection"
+  data-layout-type="grid"
+  data-pagination-type="{{ section.settings.pagination }}"
+  data-collection-item-count="{{ collection.all_products_count }}"
+  data-collection-items-per-page="{{ per_page }}"
+  data-collection-columns-desktop="{{ section.settings.columns_desktop }}"
+  data-collection-columns-mobile="{{ section.settings.columns_mobile }}"
+  data-enable-sticky-filter-sidebar="{{ section.settings.enable_sticky_filter_sidebar }}"
+  class="section section--full-width collection collection--pagination-{{ section.settings.pagination }} {% if section.settings.show_filters %}collection--has-filter-bar{% endif %}"
+  style="--collection-columns-desktop: {{ section.settings.columns_desktop }}; --collection-columns-mobile: {{ section.settings.columns_mobile }};"
+>
+  {%- if section.settings.divider_style == 'solid' -%}
+    <div class="collection__divider"></div>
+  {%- endif -%}
+
+  <div class="collection__inner">
+    {%- if collection.all_products_count > 0 -%}
+      {%- paginate collection.products by per_page -%}
+        <div class="collection__container">
+          <div class="collection__content">
+            
+            {%- render 'collection/filters', results: collection, section: section -%}
+
+            <div class="collection__main-area">
+              {%- render 'collection/product-grid', collection: collection, section: section, paginate: paginate -%}
+            </div>
+
+          </div>
+        </div>
+      {%- endpaginate -%}
+    {%- else -%}
+      {%- render 'collection/empty-state' -%}
+    {%- endif -%}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Product grid",
+  "class": "collection-section",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "select",
+      "id": "columns_desktop",
+      "label": "Products per row (Desktop)",
+      "default": "4",
+      "options": [
+        { "value": "2", "label": "2" },
+        { "value": "3", "label": "3" },
+        { "value": "4", "label": "4" },
+        { "value": "5", "label": "5" }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "columns_mobile",
+      "label": "Products per row (Mobile)",
+      "default": "2",
+      "options": [
+        { "value": "1", "label": "1" },
+        { "value": "2", "label": "2" }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "rows",
+      "label": "Rows per page",
+      "default": "4",
+      "options": [
+        { "value": "3", "label": "3" },
+        { "value": "4", "label": "4" },
+        { "value": "5", "label": "5" },
+        { "value": "6", "label": "6" },
+        { "value": "7", "label": "7" },
+        { "value": "8", "label": "8" },
+        { "value": "9", "label": "9" },
+        { "value": "10", "label": "10" }
+      ]
+    },
+    {
+      "type": "checkbox",
+      "id": "show_item_count",
+      "label": "Show product count",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Filtering and sorting"
+    },
+    {
+      "id": "show_sort",
+      "type": "checkbox",
+      "label": "Enable sorting",
+      "default": true
+    },
+    {
+      "id": "show_filters",
+      "type": "checkbox",
+      "label": "Enable filtering",
+      "info": "Filters are based on product tags.",
+      "default": true
+    },
+    {
+      "type": "select",
+      "id": "desktop_filter_location",
+      "label": "Desktop filter location",
+      "options": [
+        { "value": "filter_bar", "label": "Top bar" },
+        { "value": "sidebar", "label": "Sidebar" }
+      ]
+    },
+    {
+      "type": "header",
+      "content": "Pagination"
+    },
+    {
+      "type": "select",
+      "id": "pagination",
+      "label": "Pagination style",
+      "default": "paginated",
+      "options": [
+        { "value": "infinite", "label": "Infinite scroll" },
+        { "value": "click", "label": "'Load more' button" },
+        { "value": "paginated", "label": "Numbered pages" }
+      ]
+    }
+  ]
+}
+{% endschema %}

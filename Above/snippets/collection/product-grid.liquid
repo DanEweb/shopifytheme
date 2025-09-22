@@ -1,0 +1,70 @@
+{% comment %}
+  Renders the main grid of products and pagination.
+  The 'Load more' button is now using the new button system.
+{% endcomment %}
+
+<div class="collection__window">
+  <div class="collection__loading" data-loading>
+    {%- render 'loader' -%}
+  </div>
+
+  <div
+    id="root"
+    class="animation--collection-items"
+    data-partial
+    data-collection-products-count="{{ collection.products_count }}"
+  >
+    <div
+      class="
+        collection__products
+        collection__infinite-container
+        {% if collection.products_count == 0 %}
+          collection__products--no-products
+        {% endif %}
+      "
+    >
+      {%- for product in collection.products -%}
+        {%- render 'product-item',
+          prod: product,
+          product_columns_desktop: section.settings.columns_desktop,
+          product_columns_mobile: section.settings.columns_mobile,
+          aspect_ratio: settings.product_listing_aspect_ratio,
+          has_grid_reveal: true
+        -%}
+      {%- else -%}
+        <div class="collection__empty">
+          <div>{{ 'collections.general.no_products' | t }}</div>
+          {%- render 'button', label: 'filters.clear_filters' | t, style: 'text-link', attributes: 'data-clear-all-filters' -%}
+        </div>
+      {%- endfor -%}
+    </div>
+
+    {%- if section.settings.pagination != 'paginated' -%}
+      <div>
+        {%- render 'pagination', paginate: paginate, type: 'general.pagination.products', display_paginate_item_count_only: true -%}
+        <div class="collection__infinite-trigger">
+          {%- if paginate.next -%}
+            {% comment %} This is the button we are updating. {% endcomment %}
+            {%- render 'button',
+              link: paginate.next.url,
+              label: 'general.pagination.load_more' | t,
+              style: 'secondary',
+              class: 'no-transition',
+              attributes: 'data-click-to-load'
+            -%}
+          {%- endif -%}
+        </div>
+      </div>
+    {%- endif -%}
+
+    {%- if section.settings.pagination == 'paginated' -%}
+      <div>
+        {%- if paginate.pages > 1 -%}
+          {%- render 'pagination', paginate: paginate, type: 'general.pagination.products', show_item_count: true -%}
+        {%- else -%}
+          {%- render 'pagination', paginate: paginate, type: 'general.pagination.products', display_paginate_item_count_only: true -%}
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+  </div>
+</div>

@@ -1,0 +1,17 @@
+{% comment %} Renders the entire cart form, looping through items. {% endcomment %}
+<form action="{{ routes.cart_url }}" method="post" data-form novalidate class="cart__form">
+  <div class="cart__form-items" js-cart-items>
+    <div class="cart__form-header">
+      <h1 class="cart__form-title ff-heading fs-heading-1-base">{{ 'cart.general.title' | t }}</h1>
+      <span class="cart__form-item-count fs-body-100">
+        {{- 'cart.general.items_with_count' | t: count: cart.item_count -}}
+      </span>
+    </div>
+
+    {%- for item in cart.items -%}
+      {%- render 'cart/item', item: item, settings: settings -%}
+    {%- endfor -%}
+  </div>
+
+  {%- render 'cart/footer', cart: cart, settings: settings, additional_checkout_buttons: additional_checkout_buttons -%}
+</form>

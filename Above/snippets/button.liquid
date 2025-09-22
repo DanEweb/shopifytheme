@@ -1,0 +1,42 @@
+{% comment %}
+  Renders a consistent button. Now supports 'type' attribute.
+  Accepts:
+  - link: (URL) Renders an <a> tag.
+  - label: (String) The button text.
+  - style: (String) 'primary', 'secondary', 'tertiary', 'callout', 'text-link'.
+  - type: (String) Optional. 'button' or 'submit'. Defaults to 'button'.
+  - class: (String) Optional, additional CSS classes.
+  - attributes: (String) Optional, additional HTML attributes like data-*.
+{% endcomment %}
+
+{%- liquid
+  assign button_classes = 'btn'
+  case style
+    when 'primary'
+      assign button_classes = button_classes | append: ' btn--primary'
+    when 'secondary'
+      assign button_classes = button_classes | append: ' btn--secondary'
+    when 'tertiary'
+      assign button_classes = button_classes | append: ' btn--tertiary'
+    when 'callout'
+      assign button_classes = button_classes | append: ' btn--callout'
+    when 'text-link'
+      assign button_classes = button_classes | append: ' btn--text-link'
+  endcase
+
+  if class
+    assign button_classes = button_classes | append: ' ' | append: class
+  endif
+
+  assign button_type = type | default: 'button'
+-%}
+
+{%- if link != blank -%}
+  <a href="{{ link }}" class="{{ button_classes }}" {{ attributes }}>
+    <span>{{ label }}</span>
+  </a>
+{%- else -%}
+  <button type="{{ button_type }}" class="{{ button_classes }}" {{ attributes }}>
+    <span>{{ label }}</span>
+  </button>
+{%- endif -%}

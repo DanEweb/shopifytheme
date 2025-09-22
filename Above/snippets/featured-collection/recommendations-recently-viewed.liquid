@@ -1,0 +1,14 @@
+<div class="featured-collection-slider__inner">
+  <div class="featured-collection-slider__meta carousel__navigation-wrapper">
+    <div class="section-introduction animation--section-introduction">
+      {%- assign rv_title = section.settings.heading | default: "최근 본 상품" | escape -%}
+      {%- if rv_title != blank -%}<{{ heading_tag_to_use }} class="featured-collection-slider__heading section-introduction__heading ff-heading fs-heading-3-base">{{ rv_title }}</{{ heading_tag_to_use }}>{%- endif -%}
+    </div>
+    {%- render 'carousel-navigation' with wrapper_class: 'featured-collection-slider__navigation-buttons animation--controls visible', data_attribute: 'data-navigation="0"' -%}
+  </div>
+  <div class="featured-collection-slider__content carousel swiper visible" data-collection="0">
+    <div class="featured-collection-slider__products carousel__wrapper swiper-wrapper" id="recently-viewed-products-{{ section.id }}">
+      <div class="swiper-slide placeholder-slide" style="width:100%;"><div style="display: flex; justify-content: center; align-items: center; min-height: 200px; padding: 20px;"><p>최근 본 상품을 불러오는 중입니다...</p></div></div>
+    </div>
+  </div>
+</div>

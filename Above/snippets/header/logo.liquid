@@ -1,0 +1,24 @@
+{% comment %} Renders the site logo. All text is in English. {% endcomment %}
+{%- capture logo_tag_type -%}
+  {%- if request.page_type == 'index' -%}h1{%- else -%}span{%- endif -%}
+{%- endcapture -%}
+
+<{{ logo_tag_type }} class="header__logo">
+  <a
+    class="header__logo-link"
+    href="{{ routes.root_url }}"
+    {% if section.settings.logo != blank or section.settings.logo_transparent != blank %}
+      aria-label="{{ shop.name | escape }}"
+    {% endif %}
+  >
+    {%- if section.settings.logo != blank -%}
+      {%- render 'image' with image: section.settings.logo, wrapper_class: 'regular-logo', sizes: logo_sizes, prioritize_loading: true -%}
+    {%- endif -%}
+    {%- if section.settings.logo_transparent != blank -%}
+      {%- render 'image' with image: section.settings.logo_transparent, wrapper_class: 'transparent-logo', sizes: logo_sizes, prioritize_loading: true -%}
+    {%- endif -%}
+    {%- if section.settings.logo == blank and section.settings.logo_transparent == blank -%}
+      <span class="header__logo-text">{{ shop.name | escape }}</span>
+    {%- endif -%}
+  </a>
+</{{ logo_tag_type }}>
